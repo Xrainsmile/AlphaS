@@ -20,6 +20,7 @@ class Params:
     cost_rate: float = 0.001          # 单边近似成本（佣+滑点），对换手额计收
     max_replace_per_month: int = 2    # 单月最多替换资产类数（spec 硬约束）
     max_replace_per_year: int = 99    # 年度安全护栏（非 spec 约束，默认放开）
+    trend_ma_td: int = 105            # 趋势均线周期（交易日）：105≈5月，原为210≈10月（更快）
     init_equity: float = 1_000_000.0
 
 
@@ -78,7 +79,7 @@ def run_backtest(series: dict[str, pl.DataFrame], p: Params) -> dict:
                 continue
             sc, _ = S.momentum_score(df, md)
             scores[k] = sc
-            trends[k] = S.trend_positive(df, md)
+            trends[k] = S.trend_positive(df, md, p.trend_ma_td)
         ranked = S.rank_assets(scores)
         # 趋势状态（用于记录/分配参考）
         if ranked:
@@ -104,12 +105,13 @@ def run_backtest(series: dict[str, pl.DataFrame], p: Params) -> dict:
         else:
             pos_hold = [h for h in holdings if trends.get(h, False)]
             if len(pos_hold) >= 2:
-                # 按排名给 45/35
+                # 双正趋势 → 满仓前二（去掉 20% 短债地板）：55/45
                 ordered = [h for h in ranked if h in holdings][:2]
-                target = {ordered[0]: 0.45, ordered[1]: 0.35, "short_bond": 0.20}
+                target = {ordered[0]: 0.55, ordered[1]: 0.45}
                 state_per_month[md] = "both"
             elif len(pos_hold) == 1:
-                target = {pos_hold[0]: 0.60, "short_bond": 0.40}
+                # 单正趋势 → 75% 权益 / 25% 短债（地板降至 25%）
+                target = {pos_hold[0]: 0.75, "short_bond": 0.25}
                 state_per_month[md] = "one"
             else:
                 target = {"short_bond": 0.80, "gold": 0.20}

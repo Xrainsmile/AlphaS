@@ -17,6 +17,9 @@ ETF / 指数动量轮动 —— 数据层（AKShare · 新浪源）。
   fcf800     ETF  sh563580   自由现金流800ETF万家（跟踪 932368；2025-07-25 上市，历史短）
   gold       ETF  sh518880   黄金ETF（518880）
   short_bond ETF  sh511260   短债/货币ETF（511260，避险仓位，不参与排名）
+  sp500     美股 SPY        标普500ETF（ak.stock_us_daily，含分红≈总收益）
+  qqq       美股 QQQ        纳指100ETF（ak.stock_us_daily）
+  commodity 美股 DBC        大宗商品ETF（Invesco DB Commodity；ak.stock_us_daily）
 
 ⚠️ 口径提示：
   - 指数走新浪「价格指数」未含分红；ETF 序列已含分红（NAV 口径≈总收益）。两者混用对
@@ -35,7 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 CACHE = os.path.join(ROOT, "data_cache", "etf_rotation")
 os.makedirs(CACHE, exist_ok=True)
 
-# src: "index" -> stock_zh_index_daily ; "etf" -> fund_etf_hist_sina
+# src: "index" -> stock_zh_index_daily ; "etf" -> fund_etf_hist_sina ; "us" -> stock_us_daily
 ASSETS = {
     "a500":       dict(name="中证A500",              src="index", code="sh000510", rankable=True),
     "csi500":     dict(name="中证500",               src="index", code="sh000905", rankable=True),
@@ -44,6 +47,9 @@ ASSETS = {
     "fcf800":     dict(name="自由现金流800ETF(563580)", src="etf",  code="sh563580", rankable=True),
     "gold":       dict(name="黄金ETF(518880)",        src="etf",   code="sh518880", rankable=True),
     "short_bond": dict(name="短债货币ETF(511260)",    src="etf",   code="sh511260", rankable=False),
+    "sp500":      dict(name="标普500ETF(SPY)",        src="us",    code="SPY",      rankable=True),
+    "qqq":        dict(name="纳指100ETF(QQQ)",        src="us",    code="QQQ",      rankable=True),
+    "commodity":  dict(name="大宗商品ETF(DBC)",       src="us",    code="DBC",      rankable=True),
 }
 
 _RATE_SLEEP = 0.6  # 新浪源请求间隔，避免被限流
@@ -54,6 +60,9 @@ def _get_frame(key: str) -> pl.DataFrame:
     code = meta["code"]
     if meta["src"] == "index":
         raw = ak.stock_zh_index_daily(symbol=code)
+        cols = ["date", "close"]
+    elif meta["src"] == "us":
+        raw = ak.stock_us_daily(symbol=code, adjust="qfq")
         cols = ["date", "close"]
     else:  # etf
         raw = ak.fund_etf_hist_sina(symbol=code)

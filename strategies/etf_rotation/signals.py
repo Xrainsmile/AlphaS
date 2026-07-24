@@ -11,7 +11,8 @@ ETF / 指数动量轮动 —— 信号层。
   - ret_6m / ret_12m 均「跳过最近 5 个交易日」（窗口终点取 T-5 交易日）。
   - 排名只在每月末计算，下一交易日成交（由 backtest 执行）。
 
-正趋势定义：过去12个月收益为正 且 收盘价高于10个月均线。
+正趋势定义：过去12个月收益为正 且 收盘价高于趋势均线（默认 5 个月，原为 10 个月，
+更快捕捉拐点、降低滞后）。
 """
 from __future__ import annotations
 import math
@@ -19,7 +20,7 @@ import polars as pl
 
 _TD_6M = 126
 _TD_12M = 252
-_TD_10M = 210
+_TD_TREND_MA = 105          # 趋势均线：5 个月（原为 10 个月 _TD_10M=210，更快）
 _TD_60D = 60
 _SKIP = 5  # 跳过最近 5 个交易日
 
@@ -101,10 +102,10 @@ def momentum_score(df: pl.DataFrame, as_of):
     return score, comp
 
 
-def trend_positive(df: pl.DataFrame, as_of) -> bool:
-    """正趋势：12个月收益>0 且 收盘价>10个月均线。"""
+def trend_positive(df: pl.DataFrame, as_of, ma_td: int = _TD_TREND_MA) -> bool:
+    """正趋势：12个月收益>0 且 收盘价>趋势均线（默认 5 个月均线，更快捕捉拐点）。"""
     r12 = _ret_skip(df, as_of, _TD_12M)
-    ma = _ma_close(df, as_of, _TD_10M)
+    ma = _ma_close(df, as_of, ma_td)
     if r12 is None or ma is None:
         return False
     h = _hist(df, as_of)
@@ -122,9 +123,9 @@ def rank_assets(scores: dict) -> list:
 def allocate(ranked: list, trend_flags: dict) -> dict:
     """按排名与趋势状态输出目标权重（sum=1）。
 
-    排名&趋势状态           配置
-    前两名均正趋势          #1 45% / #2 35% / 短债 20%
-    仅第一名为正趋势        #1 60% / 短债 40%
+    排名&趋势状态           配置（去掉 20% 短债地板）
+    前两名均正趋势          #1 55% / #2 45%
+    仅第一名为正趋势        #1 75% / 短债 25%
     全部为负趋势            短债 80% / 黄金 20%
     """
     if not ranked:
@@ -134,9 +135,9 @@ def allocate(ranked: list, trend_flags: dict) -> dict:
     t1 = trend_flags.get(top1, False)
     t2 = trend_flags.get(top2, False) if top2 else False
     if t1 and t2:
-        return {top1: 0.45, top2: 0.35, "short_bond": 0.20}
+        return {top1: 0.55, top2: 0.45}
     if t1 and not t2:
-        return {top1: 0.60, "short_bond": 0.40}
+        return {top1: 0.75, "short_bond": 0.25}
     return {"short_bond": 0.80, "gold": 0.20}
 
 
