@@ -20,6 +20,13 @@ ETF / 指数动量轮动 —— 数据层（AKShare · 新浪源）。
   sp500     美股 SPY        标普500ETF（ak.stock_us_daily，含分红≈总收益）
   qqq       美股 QQQ        纳指100ETF（ak.stock_us_daily）
   commodity 美股 DBC        大宗商品ETF（Invesco DB Commodity；ak.stock_us_daily）
+  semicon   行业ETF sh512480 半导体ETF（第二轮行业轮动，A股）
+  military  行业ETF sh512660 军工ETF
+  broker    行业ETF sh512880 证券ETF
+  pharma    行业ETF sh512010 医药ETF
+  consum    行业ETF sz159928 消费ETF
+  robot     行业ETF sh562500 机器人ETF
+  newenergy 行业ETF sh515030 新能源ETF
 
 ⚠️ 口径提示：
   - 指数走新浪「价格指数」未含分红；ETF 序列已含分红（NAV 口径≈总收益）。两者混用对
@@ -50,6 +57,13 @@ ASSETS = {
     "sp500":      dict(name="标普500ETF(SPY)",        src="us",    code="SPY",      rankable=True),
     "qqq":        dict(name="纳指100ETF(QQQ)",        src="us",    code="QQQ",      rankable=True),
     "commodity":  dict(name="大宗商品ETF(DBC)",       src="us",    code="DBC",      rankable=True),
+    "semicon":    dict(name="半导体ETF(512480)",      src="etf",   code="sh512480", rankable=True),
+    "military":   dict(name="军工ETF(512660)",         src="etf",   code="sh512660", rankable=True),
+    "broker":     dict(name="证券ETF(512880)",         src="etf",   code="sh512880", rankable=True),
+    "pharma":     dict(name="医药ETF(512010)",         src="etf",   code="sh512010", rankable=True),
+    "consum":     dict(name="消费ETF(159928)",         src="etf",   code="sz159928", rankable=True),
+    "robot":      dict(name="机器人ETF(562500)",       src="etf",   code="sh562500", rankable=True),
+    "newenergy":  dict(name="新能源ETF(515030)",       src="etf",   code="sh515030", rankable=True),
 }
 
 _RATE_SLEEP = 0.6  # 新浪源请求间隔，避免被限流

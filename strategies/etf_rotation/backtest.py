@@ -21,6 +21,9 @@ class Params:
     max_replace_per_month: int = 2    # 单月最多替换资产类数（spec 硬约束）
     max_replace_per_year: int = 99    # 年度安全护栏（非 spec 约束，默认放开）
     trend_ma_td: int = 105            # 趋势均线周期（交易日）：105≈5月，原为210≈10月（更快）
+    dd_guard: float = 0.20            # 组合层回撤保护：当前回撤≥20%强制避险
+    dd_release: float = 0.15          # 滞回释放阈值：回撤≤15%才考虑回补（宽滞回防鞭梢）
+    dd_release_both: bool = True      # 释放额外要求：当前计划状态为 both（双正趋势）才回补，防抄半山腰
     init_equity: float = 1_000_000.0
 
 
@@ -128,29 +131,46 @@ def run_backtest(series: dict[str, pl.DataFrame], p: Params) -> dict:
 
     # ---- 3. 日度模拟 ----
     equity = p.init_equity
-    weights = {"short_bond": 0.80, "gold": 0.20}  # 初始默认避险
+    peak = p.init_equity
+    weights = {"short_bond": 0.80, "gold": 0.20}   # 当前计划权重（不含保护覆盖）
+    applied_w = dict(weights)                       # 实际生效权重（含回撤保护覆盖）
+    guard_active = False
+    cur_plan_state = "none"
     eq_curve = []
     total_trades = 0
     trade_log = []
-    prev_w = dict(weights)
     for row in panel.iter_rows(named=True):
         d = row["date"]
         if d in plans:
             plan = plans[d]
-            new_w = plan["target"]
-            # 换手成本
-            turn = sum(abs(new_w.get(k, 0.0) - prev_w.get(k, 0.0)) for k in set(new_w) | set(prev_w)) / 2.0
-            equity *= (1.0 - turn * p.cost_rate)
+            weights = plan["target"]
+            cur_plan_state = plan["state"]
             total_trades += plan["n_replace"]
             trade_log.append((d.isoformat(), plan["state"], plan["n_replace"],
-                             "+".join(f"{k}:{v:.0%}" for k, v in new_w.items())))
-            weights = new_w
-            prev_w = dict(weights)
+                             "+".join(f"{k}:{v:.0%}" for k, v in weights.items())))
+        # 组合层回撤保护（滞回）：回撤≥阈值触发；回落到释放阈值且(可选)双正趋势才回补
+        cur_dd = (peak - equity) / peak if peak > 0 else 0.0
+        if p.dd_guard > 0:
+            if not guard_active and cur_dd >= p.dd_guard:
+                guard_active = True
+            if guard_active:
+                rel = (cur_dd <= p.dd_release) and \
+                      (not p.dd_release_both or cur_plan_state == "both")
+                if rel:
+                    guard_active = False
+        eff_w = ({"short_bond": 0.80, "gold": 0.20} if guard_active else weights)
+        # 实际生效权重变化 → 计换手成本
+        if eff_w != applied_w:
+            turn = sum(abs(eff_w.get(k, 0.0) - applied_w.get(k, 0.0))
+                       for k in set(eff_w) | set(applied_w)) / 2.0
+            equity *= (1.0 - turn * p.cost_rate)
+            applied_w = dict(eff_w)
         # 当日组合收益
         day_ret = 0.0
         for k, df in series.items():
-            day_ret += weights.get(k, 0.0) * row[f"r_{k}"]
+            day_ret += eff_w.get(k, 0.0) * row[f"r_{k}"]
         equity *= (1.0 + day_ret)
+        peak = max(peak, equity)
         eq_curve.append((d, equity))
 
     # ---- 4. 指标 ----
