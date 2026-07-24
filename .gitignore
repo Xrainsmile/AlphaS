@@ -1,0 +1,20 @@
+# 数据缓存（大体积 parquet / json，不入库）
+data_cache/
+
+# Python 字节码
+__pycache__/
+*.pyc
+*.pyo
+
+# 日志
+*.log
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+
+# 虚拟环境
+venv/
+.venv/
+.env

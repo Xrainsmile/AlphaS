@@ -1,0 +1,232 @@
+{
+  "as_of": "2026-07-24",
+  "n": 30,
+  "weight_scheme": "equal",
+  "params": {
+    "min_yield": 0.025,
+    "min_years": 2,
+    "max_decline": 0.3,
+    "top_n": 30,
+    "min_price": 2.0,
+    "use_quality": true,
+    "max_pb": 3.0,
+    "min_fcf_cov": 1.0,
+    "min_roe": 0.08,
+    "strict_quality_missing": true,
+    "bank_car_min": 0.105,
+    "bank_pcr_min": 1.5,
+    "bank_branch_on": true
+  },
+  "basket": [
+    {
+      "rank": 1,
+      "symbol": "sh601838",
+      "dividend_yield": 0.097472,
+      "price": 18.59,
+      "quality_weight": 11.5551
+    },
+    {
+      "rank": 2,
+      "symbol": "sh600817",
+      "dividend_yield": 0.08657,
+      "price": 9.01,
+      "quality_weight": 1.0231
+    },
+    {
+      "rank": 3,
+      "symbol": "sh600694",
+      "dividend_yield": 0.069493,
+      "price": 14.39,
+      "quality_weight": 7.8767
+    },
+    {
+      "rank": 4,
+      "symbol": "sh601827",
+      "dividend_yield": 0.063875,
+      "price": 8.0,
+      "quality_weight": 3.3182
+    },
+    {
+      "rank": 5,
+      "symbol": "sz002394",
+      "dividend_yield": 0.061125,
+      "price": 8.18,
+      "quality_weight": 1.147
+    },
+    {
+      "rank": 6,
+      "symbol": "sh601166",
+      "dividend_yield": 0.058379,
+      "price": 18.26,
+      "quality_weight": 9.2917
+    },
+    {
+      "rank": 7,
+      "symbol": "sz001207",
+      "dividend_yield": 0.055058,
+      "price": 14.53,
+      "quality_weight": 1.548
+    },
+    {
+      "rank": 8,
+      "symbol": "sh601169",
+      "dividend_yield": 0.054617,
+      "price": 5.09,
+      "quality_weight": 10.0966
+    },
+    {
+      "rank": 9,
+      "symbol": "sz002832",
+      "dividend_yield": 0.054006,
+      "price": 22.59,
+      "quality_weight": 3.27
+    },
+    {
+      "rank": 10,
+      "symbol": "sh601997",
+      "dividend_yield": 0.05386,
+      "price": 5.57,
+      "quality_weight": 11.6708
+    },
+    {
+      "rank": 11,
+      "symbol": "sh600011",
+      "dividend_yield": 0.053836,
+      "price": 7.43,
+      "quality_weight": 7.9034
+    },
+    {
+      "rank": 12,
+      "symbol": "sh600036",
+      "dividend_yield": 0.051812,
+      "price": 38.91,
+      "quality_weight": 10.1368
+    },
+    {
+      "rank": 13,
+      "symbol": "sh600642",
+      "dividend_yield": 0.050998,
+      "price": 9.02,
+      "quality_weight": 1.9083
+    },
+    {
+      "rank": 14,
+      "symbol": "sz000899",
+      "dividend_yield": 0.05067,
+      "price": 11.19,
+      "quality_weight": 3.6732
+    },
+    {
+      "rank": 15,
+      "symbol": "sh600019",
+      "dividend_yield": 0.050251,
+      "price": 5.97,
+      "quality_weight": 1.9374
+    },
+    {
+      "rank": 16,
+      "symbol": "sz000690",
+      "dividend_yield": 0.0501,
+      "price": 4.99,
+      "quality_weight": 5.2684
+    },
+    {
+      "rank": 17,
+      "symbol": "sh600919",
+      "dividend_yield": 0.048882,
+      "price": 11.54,
+      "quality_weight": 10.3947
+    },
+    {
+      "rank": 18,
+      "symbol": "sh600754",
+      "dividend_yield": 0.048238,
+      "price": 18.45,
+      "quality_weight": 1.2421
+    },
+    {
+      "rank": 19,
+      "symbol": "sh601077",
+      "dividend_yield": 0.048112,
+      "price": 6.67,
+      "quality_weight": 12.8932
+    },
+    {
+      "rank": 20,
+      "symbol": "sz000543",
+      "dividend_yield": 0.046964,
+      "price": 8.07,
+      "quality_weight": 4.8721
+    },
+    {
+      "rank": 21,
+      "symbol": "sh603689",
+      "dividend_yield": 0.046667,
+      "price": 7.5,
+      "quality_weight": 4.4901
+    },
+    {
+      "rank": 22,
+      "symbol": "sh600741",
+      "dividend_yield": 0.046512,
+      "price": 17.2,
+      "quality_weight": 4.7609
+    },
+    {
+      "rank": 23,
+      "symbol": "sh600000",
+      "dividend_yield": 0.046409,
+      "price": 9.05,
+      "quality_weight": 8.1816
+    },
+    {
+      "rank": 24,
+      "symbol": "sh600096",
+      "dividend_yield": 0.046281,
+      "price": 30.25,
+      "quality_weight": 2.9189
+    },
+    {
+      "rank": 25,
+      "symbol": "sh600598",
+      "dividend_yield": 0.045568,
+      "price": 12.07,
+      "quality_weight": 8.4047
+    },
+    {
+      "rank": 26,
+      "symbol": "sh601916",
+      "dividend_yield": 0.045486,
+      "price": 2.88,
+      "quality_weight": 23.0845
+    },
+    {
+      "rank": 27,
+      "symbol": "sh600035",
+      "dividend_yield": 0.045455,
+      "price": 3.52,
+      "quality_weight": 6.9857
+    },
+    {
+      "rank": 28,
+      "symbol": "sh603369",
+      "dividend_yield": 0.04513,
+      "price": 26.59,
+      "quality_weight": 6.1389
+    },
+    {
+      "rank": 29,
+      "symbol": "sh603233",
+      "dividend_yield": 0.044409,
+      "price": 18.69,
+      "quality_weight": 4.3061
+    },
+    {
+      "rank": 30,
+      "symbol": "sh601528",
+      "dividend_yield": 0.043841,
+      "price": 4.79,
+      "quality_weight": 9.0267
+    }
+  ]
+}
