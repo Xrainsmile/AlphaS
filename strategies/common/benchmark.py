@@ -35,13 +35,15 @@ _EM_KLINE = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
 # 全收益指数 secid 注册表。
 # ⚠️ 必须在联网机器上用 `verify_tr_secids()` 校验：返回的 name 必须含「全收益/全报」，
 #    否则本模块会主动抛错，绝不拿价格指数冒充全收益指数。
+#    ⚠️ 实测修正（2026-07-24）：原 `csi300_tr=1.000985` 实际返回「中证全指」价格指数，
+#       并非全收益指数 —— 名称校验已成功拦截。正确代码待联网复核后填入。
 TR_INDEX_SECIDS = {
     # 高股息策略主基准：中证红利全收益（价格指数代码 000922，全收益通常为 H00922）
     "csi_div_tr": "1.000922",   # TODO(verify): 东财全收益代码需联网确认；名称校验会拦截错误值
-    # 高股息辅助基准：沪深300全收益
-    "csi300_tr": "1.000985",    # 沪深300全收益（较常见）
+    # 高股息辅助基准：沪深300全收益（⚠️ 1.000985 实测=中证全指价格指数，已禁用，待复核）
+    "csi300_tr": "1.000985",    # FIXME: 名称校验会拦截（非全收益）。正确代码待 verify_tr_secids 复核
     # 中证全指全收益（辅助基准）
-    "csi_all_tr": "1.000985",   # TODO(verify): 中证全指全收益东财代码待确认
+    "csi_all_tr": "1.000985",   # FIXME: 同上，待复核
 }
 
 # 推荐基准体系（按策略族）
@@ -50,6 +52,7 @@ BENCHMARK_REGISTRY = {
     "lowvol":     {"main": "csi300_tr",  "aux": ["csi_all_tr"]},
     "grid":       {"main": "csi300_tr",  "aux": ["csi_all_tr"]},
     "sepa":       {"main": "csi300_tr",  "aux": ["csi_all_tr"]},
+    "etf_rotation": {"main": "csi300_tr", "aux": ["csi_all_tr"]},  # A股宽基全收益主基准
 }
 
 

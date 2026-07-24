@@ -207,4 +207,8 @@ def run_backtest(series: dict[str, pl.DataFrame], p: Params) -> dict:
         total_trades=total_trades, final_equity=round(end_eq, 0),
         yearly=yearly, trade_log=trade_log, n_years=round(years, 1),
         de_risk_years=sorted(de_risk_year),
+        # 供 benchmark 模块使用（与交易/持仓一并参与复现性断言）
+        equity_curve=[(d.isoformat(), float(e)) for d, e in zip(eq_df["date"], eq_df["equity"])],
+        daily_ret=list(daily.drop_nulls().cast(pl.Float64)),
+        dates=[d.isoformat() for d in eq_df["date"]],
     )
